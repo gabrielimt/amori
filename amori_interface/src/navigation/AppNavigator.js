@@ -1,28 +1,40 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import HomeScreen from '../screens/HomeScreen';
+import TasksScreen from '../screens/TasksScreen';
+import FinanceScreen from '../screens/FinanceScreen';
+import FinanceChatScreen from '../screens/FinanceChatScreen';
+import CalendarScreen from '../screens/CalendarScreen';
+import ProfileScreen from '../screens/ProfileScreen';
 
 const screens = [
-  { name: 'Home', icon: '⌂' },
-  { name: 'Tarefas', icon: '✓' },
-  { name: 'Finanças', icon: '$' },
-  { name: 'Calendário', icon: '▦' },
-  { name: 'Perfil', icon: '○' },
+  { name: 'Home', icon: '⌂', component: HomeScreen },
+  { name: 'Tarefas', icon: '✓', component: TasksScreen },
+  { name: 'Finanças', icon: '$', component: FinanceScreen },
+  { name: 'Calendário', icon: '▦', component: CalendarScreen },
+  { name: 'Perfil', icon: '○', component: ProfileScreen },
 ];
 
 export default function AppNavigator() {
   const [activeScreen, setActiveScreen] = useState('Home');
   const insets = useSafeAreaInsets();
+  const ActiveScreen = activeScreen === 'FinanceChat'
+    ? FinanceChatScreen
+    : screens.find((screen) => screen.name === activeScreen).component;
 
   return (
     <View style={styles.container}>
       <View style={styles.content}>
-        <Text style={styles.title}>{activeScreen}</Text>
+        <ActiveScreen
+          onOpenChat={() => setActiveScreen('FinanceChat')}
+          onBackToFinance={() => setActiveScreen('Finanças')}
+        />
       </View>
 
       <View style={[styles.tabBar, { paddingBottom: Math.max(insets.bottom, 8) }]}>
         {screens.map((screen) => {
-          const active = activeScreen === screen.name;
+          const active = activeScreen === screen.name || (activeScreen === 'FinanceChat' && screen.name === 'Finanças');
           return (
             <Pressable
               key={screen.name}
@@ -44,8 +56,7 @@ export default function AppNavigator() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#fff' },
-  content: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  title: { fontSize: 28, fontWeight: '700', color: '#29252a' },
+  content: { flex: 1 },
   tabBar: {
     flexDirection: 'row',
     paddingTop: 10,
