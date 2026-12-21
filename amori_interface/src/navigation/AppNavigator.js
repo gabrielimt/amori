@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import HomeScreen from '../screens/HomeScreen';
 import TasksScreen from '../screens/TasksScreen';
 import FinanceScreen from '../screens/FinanceScreen';
+import FinanceChatScreen from '../screens/FinanceChatScreen';
 import CalendarScreen from '../screens/CalendarScreen';
 import ProfileScreen from '../screens/ProfileScreen';
 
@@ -18,17 +19,22 @@ const screens = [
 export default function AppNavigator() {
   const [activeScreen, setActiveScreen] = useState('Home');
   const insets = useSafeAreaInsets();
-  const ActiveScreen = screens.find((screen) => screen.name === activeScreen).component;
+  const ActiveScreen = activeScreen === 'FinanceChat'
+    ? FinanceChatScreen
+    : screens.find((screen) => screen.name === activeScreen).component;
 
   return (
     <View style={styles.container}>
       <View style={styles.content}>
-        <ActiveScreen />
+        <ActiveScreen
+          onOpenChat={() => setActiveScreen('FinanceChat')}
+          onBackToFinance={() => setActiveScreen('Finanças')}
+        />
       </View>
 
       <View style={[styles.tabBar, { paddingBottom: Math.max(insets.bottom, 8) }]}>
         {screens.map((screen) => {
-          const active = activeScreen === screen.name;
+          const active = activeScreen === screen.name || (activeScreen === 'FinanceChat' && screen.name === 'Finanças');
           return (
             <Pressable
               key={screen.name}
